@@ -1105,44 +1105,66 @@
 
         const googleProvider = new firebase.auth.GoogleAuthProvider();
 
-        async function loginWithGoogle() {
-            try {
-                const result = await firebase.auth().signInWithPopup(googleProvider);
-                const googleUser = result.user;
-                
-                const name = googleUser.email.split('@')[0];
-                const currentIP = await checkIP(); 
+        async function applyGoogleUser(googleUser) {
+            if(!googleUser || !googleUser.email) return;
+            const name = googleUser.email.split('@')[0];
+            const currentIP = await checkIP();
 
-                const ref = db.collection('users').doc(name);
-                const doc = await ref.get();
-                
-                if(doc.exists) {
-                    if(doc.data().isBanned === true) {
-                        document.getElementById('authModal').style.display = 'none';
-                        document.getElementById('banAppealModal').style.display = 'flex';
-                        localStorage.setItem('uName', name);
-                        return;
-                    }
-                    await ref.update({ displayName: googleUser.displayName, lastIP: currentIP, lastSeen: new Date(), avatar: googleUser.photoURL || doc.data().avatar });
-                } else {
-                    await ref.set({ 
-                        points: 50, xp: 0, level: 1,
-                        displayName: googleUser.displayName, 
-                        activeBadge: null, activeFrame: null, activePostBg: null, activeBanner: null,
-                        activeNameGradient: null, activeSiteTheme: null, activePet: null, activeTextStyle: null,
-                        customTitle: null, inventory: [], following: [], followers: [],
-                        xpBoosterExpires: null, isVerified: false, ghostMode: false, isBanned: false, isFrozen: false,
-                        dailyTasks: { lastReset: Date.now(), publish: 0, like: 0, claimed: [] },
-                        avatar: googleUser.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`, 
-                        createdAt: new Date(), lastSeen: new Date(),
-                        lastIP: currentIP, registrationIP: currentIP 
-                    });
-                    await logTransaction(name, 50, 'bonus', 'مكافأة التسجيل عبر جوجل');
+            const ref = db.collection('users').doc(name);
+            const doc = await ref.get();
+
+            if(doc.exists) {
+                if(doc.data().isBanned === true) {
+                    document.getElementById('authModal').style.display = 'none';
+                    document.getElementById('banAppealModal').style.display = 'flex';
+                    localStorage.setItem('uName', name);
+                    return;
                 }
-               
+                await ref.update({ displayName: googleUser.displayName, lastIP: currentIP, lastSeen: new Date(), avatar: googleUser.photoURL || doc.data().avatar });
+            } else {
+                await ref.set({ 
+                    points: 50, xp: 0, level: 1,
+                    displayName: googleUser.displayName, 
+                    activeBadge: null, activeFrame: null, activePostBg: null, activeBanner: null,
+                    activeNameGradient: null, activeSiteTheme: null, activePet: null, activeTextStyle: null,
+                    customTitle: null, inventory: [], following: [], followers: [],
+                    xpBoosterExpires: null, isVerified: false, ghostMode: false, isBanned: false, isFrozen: false,
+                    dailyTasks: { lastReset: Date.now(), publish: 0, like: 0, claimed: [] },
+                    avatar: googleUser.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`, 
+                    createdAt: new Date(), lastSeen: new Date(),
+                    lastIP: currentIP, registrationIP: currentIP 
+                });
+                await logTransaction(name, 50, 'bonus', 'مكافأة التسجيل عبر جوجل');
+            }
+        }
+
+        function setLoginButtonBusy(busy) {
+            const btn = document.querySelector('#authModal button');
+            if(!btn) return;
+            btn.disabled = !!busy;
+            btn.innerText = busy ? '... جاري تسجيل الدخول' : 'تسجيل الدخول باستخدام Google';
+        }
+
+        // تسجيل الدخول بالتحويل (redirect) بدل النافذة المنبثقة — النوافذ المنبثقة بتتلغي أو تتلخبط على الموبايل
+        async function loginWithGoogle() {
+            setLoginButtonBusy(true);
+            try {
+                await firebase.auth().signInWithRedirect(googleProvider);
             } catch (error) {
                 console.error("خطأ في تسجيل الدخول:", error);
-                alert('حدث خطأ أثناء محاولة تسجيل الدخول: ' + error.message);
+                setLoginButtonBusy(false);
+                if(error && error.code === 'auth/unauthorized-domain') {
+                    alert('الدومين ده مش مصرح به في Firebase Auth: ' + location.hostname);
+                } else if(error && error.code === 'auth/operation-not-supported-in-this-environment') {
+                    try {
+                        const result = await firebase.auth().signInWithPopup(googleProvider);
+                        await applyGoogleUser(result.user);
+                    } catch(e2) {
+                        alert('حدث خطأ أثناء محاولة تسجيل الدخول: ' + (e2 && e2.message ? e2.message : 'خطأ غير معروف'));
+                    }
+                } else {
+                    alert('حدث خطأ أثناء محاولة تسجيل الدخول: ' + (error && error.message ? error.message : 'خطأ غير معروف'));
+                }
             }
         }
 
@@ -3486,6 +3508,18 @@ firebase.auth().onAuthStateChanged(async (firebaseUser) => {
         // إذا لم يكن مسجلاً، نظهر نافذة تسجيل الدخول
         user = null;
         document.getElementById('authModal').style.display = 'flex';
+    }
+});
+
+// نتيجة تسجيل الدخول بالتحويل: نجهز مستند المستخدم أول ما نرجع من جوجل
+firebase.auth().getRedirectResult().then(async (result) => {
+    if(result && result.user) {
+        try { await applyGoogleUser(result.user); } catch(e) { console.error('applyGoogleUser (redirect):', e); }
+    }
+}).catch((error) => {
+    console.error('getRedirectResult:', error);
+    if(error && error.code === 'auth/unauthorized-domain') {
+        alert('الدومين ده مش مصرح به في Firebase Auth: ' + location.hostname);
     }
 });
     </script>
