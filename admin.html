@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>لوحة إدارة Promet Ai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#3b82f6; --accent-glow:#60a5fa; --secondary:#8b5cf6;
+    --danger:#ef4444; --warn:#f59e0b; --success:#10b981; --gold:#fbbf24;
+    --bg:#0b1220; --bg2:#0f172a; --card:rgba(30,41,59,.72); --card2:rgba(15,23,42,.85);
+    --line:rgba(255,255,255,.09); --text:#f1f5f9; --muted:#94a3b8;
+  }
+  *{box-sizing:border-box; font-family:'IBM Plex Sans Arabic',system-ui,sans-serif; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; min-height:100%; overflow-x:hidden; max-width:100%; background:
+      radial-gradient(1100px 600px at 80% -10%, rgba(59,130,246,.18), transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, rgba(139,92,246,.16), transparent 60%),
+      var(--bg);
+    color:var(--text)}
+  body{padding:0 0 40px}
+  button{font-family:inherit; cursor:pointer; border:none}
+  input,select,textarea{font-family:inherit}
+
+  /* ===== Header ===== */
+  .top{position:sticky; top:0; z-index:30; backdrop-filter:blur(18px);
+       background:linear-gradient(180deg, rgba(11,18,32,.96), rgba(11,18,32,.78));
+       border-bottom:1px solid var(--line)}
+  .top-in{max-width:1240px; margin:0 auto; padding:14px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:17px}
+  .brand .dot{width:34px;height:34px;border-radius:11px; display:grid;place-items:center; font-size:17px;
+      background:linear-gradient(135deg,var(--accent),var(--secondary)); box-shadow:0 6px 20px rgba(59,130,246,.35)}
+  .brand small{display:block; font-weight:500; font-size:11px; color:var(--muted)}
+  .spacer{flex:1}
+  .chip{display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.05); border:1px solid var(--line);
+        padding:6px 12px; border-radius:999px; font-size:12px; color:var(--muted)}
+  .chip b{color:var(--text)}
+  .search{position:relative; flex:1 1 260px; min-width:200px}
+  .search input{width:100%; padding:11px 40px 11px 14px; border-radius:12px; border:1px solid var(--line);
+      background:rgba(2,6,23,.6); color:var(--text); font-size:13px; outline:none}
+  .search input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+  .search span{position:absolute; right:14px; top:50%; transform:translateY(-50%); opacity:.6; font-size:14px}
+
+  /* ===== Tabs ===== */
+  .tabs{max-width:1240px; margin:16px auto 0; padding:0 18px; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:11px 16px; border-radius:14px; font-size:13px; font-weight:600;
+       color:var(--muted); background:rgba(255,255,255,.035); border:1px solid var(--line); transition:.2s}
+  .tab:hover{color:var(--text); transform:translateY(-1px)}
+  .tab.active{color:#fff; background:linear-gradient(135deg, rgba(59,130,246,.95), rgba(139,92,246,.95));
+      border-color:transparent; box-shadow:0 10px 24px rgba(59,130,246,.28)}
+  .tab.danger.active{background:linear-gradient(135deg,#dc2626,#f97316); box-shadow:0 10px 24px rgba(239,68,68,.3)}
+  .tab .badge{background:rgba(0,0,0,.25); border-radius:999px; padding:1px 7px; font-size:11px}
+
+  /* ===== Layout ===== */
+  .wrap{max-width:1240px; margin:18px auto 0; padding:0 18px}
+  .grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; backdrop-filter:blur(14px)}
+  .card h3{margin:0 0 4px; font-size:14px; display:flex; align-items:center; gap:8px}
+  .card .sub{color:var(--muted); font-size:11.5px; margin-bottom:12px; line-height:1.6}
+  .stat{display:flex; flex-direction:column; gap:2px}
+  .stat b{font-size:24px; font-weight:700; letter-spacing:.5px}
+  .stat span{font-size:11.5px; color:var(--muted)}
+  .stat.gold b{color:var(--gold)} .stat.blue b{color:var(--accent-glow)} .stat.green b{color:var(--success)} .stat.red b{color:var(--danger)}
+
+  .row{display:flex; align-items:center; gap:10px; padding:10px; border-radius:14px; border:1px solid transparent}
+  .row:hover{background:rgba(255,255,255,.03); border-color:var(--line)}
+  .row .av{width:36px;height:36px;border-radius:50%; object-fit:cover; background:#1e293b; flex:0 0 auto}
+  .row .main{flex:1; min-width:0}
+  .row .main b{font-size:13px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .row .main small{font-size:11px; color:var(--muted)}
+  .list{max-height:520px; overflow:auto; margin:0 -6px}
+  .list::-webkit-scrollbar{width:6px}
+  .list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12); border-radius:999px}
+
+  .btn{display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:11px; font-size:12px; font-weight:600;
+       color:#fff; background:rgba(255,255,255,.07); border:1px solid var(--line); transition:.18s}
+  .btn:hover{transform:translateY(-1px); filter:brightness(1.1)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--secondary)); border-color:transparent}
+  .btn.gold{background:linear-gradient(135deg,#d97706,#fbbf24); color:#111; border-color:transparent}
+  .btn.danger{background:linear-gradient(135deg,#991b1b,#ef4444); border-color:transparent}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 9px; font-size:11px; border-radius:9px}
+  .btn:disabled{opacity:.5; cursor:not-allowed; transform:none}
+
+  .field{display:flex; flex-direction:column; gap:6px; margin-bottom:10px}
+  .field label{font-size:11.5px; color:var(--muted)}
+  .field input,.field select,.field textarea{width:100%; padding:11px 12px; border-radius:11px; border:1px solid var(--line);
+      background:rgba(2,6,23,.55); color:var(--text); font-size:13px; outline:none}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .switch{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; border-radius:14px;
+      background:rgba(255,255,255,.03); border:1px solid var(--line); margin-bottom:10px}
+  .switch .t{font-size:13px; font-weight:600}
+  .switch .d{font-size:11px; color:var(--muted); margin-top:2px}
+  .sw{width:46px;height:26px;border-radius:999px; background:rgba(255,255,255,.12); position:relative; flex:0 0 auto; transition:.2s}
+  .sw i{position:absolute; top:3px; right:3px; width:20px;height:20px;border-radius:50%; background:#fff; transition:.2s}
+  .sw.on{background:linear-gradient(135deg,var(--success),#34d399)}
+  .sw.on i{right:23px}
+  .sw.off{background:rgba(255,255,255,.12)}
+
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  th,td{padding:9px 8px; text-align:right; border-bottom:1px solid var(--line)}
+  th{color:var(--muted); font-weight:600; font-size:11px}
+
+  .empty{padding:26px; text-align:center; color:var(--muted); font-size:12.5px}
+  .zone{border:1px dashed rgba(239,68,68,.5); background:rgba(239,68,68,.06); border-radius:18px; padding:16px}
+  .zone h3{color:#fca5a5}
+  .hidden{display:none !important}
+
+  /* ===== Modal ===== */
+  .overlay{position:fixed; inset:0; background:rgba(2,6,23,.78); backdrop-filter:blur(8px); z-index:90; display:none; align-items:center; justify-content:center; padding:16px}
+  .overlay.show{display:flex}
+  .dialog{width:100%; max-width:430px; background:linear-gradient(180deg,#111c30,#0b1220); border:1px solid var(--line);
+      border-radius:20px; padding:20px; box-shadow:0 30px 80px rgba(0,0,0,.6); animation:pop .18s ease-out}
+  @keyframes pop{from{transform:scale(.96); opacity:0} to{transform:scale(1); opacity:1}}
+  .dialog h4{margin:0 0 6px; font-size:16px; display:flex; align-items:center; gap:8px}
+  .dialog p{margin:0 0 16px; font-size:13px; color:var(--muted); line-height:1.7}
+  .dialog .actions{display:flex; gap:8px; justify-content:flex-start}
+  .dialog.danger{border-color:rgba(239,68,68,.5); box-shadow:0 30px 80px rgba(239,68,68,.18)}
+  .dialog input{width:100%; padding:11px 12px; border-radius:11px; border:1px solid var(--line); background:rgba(2,6,23,.6); color:var(--text); font-size:13px; margin-bottom:14px}
+
+  .toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:120;
+      background:rgba(15,23,42,.96); border:1px solid var(--accent); color:#fff; padding:11px 18px; border-radius:999px;
+      font-size:12.5px; box-shadow:0 10px 30px rgba(59,130,246,.3); transition:.25s; pointer-events:none}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .toast.err{border-color:var(--danger); box-shadow:0 10px 30px rgba(239,68,68,.3)}
+
+  .gate{max-width:420px; margin:12vh auto; text-align:center; padding:26px}
+  .gate h2{font-size:19px; margin:0 0 8px}
+  .gate p{color:var(--muted); font-size:13px; line-height:1.8; margin:0 0 18px}
+
+  @media (max-width:640px){
+    .row{flex-wrap:wrap}
+    .row .main{flex:1 1 auto; min-width:0}
+    .row .btn{flex:0 0 auto}
+    .tabs{max-width:100%}
+    .list{overflow-x:hidden}
+    .top-in{padding:12px 12px; gap:10px}
+    .brand{font-size:15px}
+    .tabs{padding:0 12px; gap:6px}
+    .tab{padding:9px 12px; font-size:12px}
+    .wrap{padding:0 12px}
+    .grid{grid-template-columns:1fr}
+    .search{order:3; flex-basis:100%}
+    .chip{display:none}
+    .list{max-height:none}
+    th:nth-child(3), td:nth-child(3){display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="dot">🛡️</div>
+      <div>لوحة الإدارة<small>Promet Ai · لوحة الإدارة</small></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="chip" id="whoChip">…</div>
+    <div class="search">
+      <input id="searchInput" placeholder="ابحث في التاب الحالي… (اسم مستخدم، عنوان، بريد)" autocomplete="off">
+      <span>🔍</span>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="content">🗂️ المحتوى <span class="badge" id="badgeContent">0</span></button>
+    <button class="tab" data-tab="users">👥 المستخدمون <span class="badge" id="badgeUsers">0</span></button>
+    <button class="tab" data-tab="economy">💰 الاقتصاد والنقاط</button>
+    <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
+    <button class="tab danger" data-tab="danger">☢️ أدوات خطيرة</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="gate" class="card gate hidden">
+    <h2>🔒 اللوحة للأدمن بس</h2>
+    <p>سجّل دخول بحساب الأدمن عشان تقدر تفتح اللوحة.</p>
+    <button class="btn primary" onclick="login()">تسجيل الدخول باستخدام Google</button>
+  </div>
+
+  <div id="app" class="hidden">
+
+    <!-- ===== المحتوى ===== -->
+    <section data-panel="content">
+      <div class="grid" style="margin-bottom:14px">
+        <div class="card stat blue"><b id="statPosts">0</b><span>منشور على الموقع</span></div>
+        <div class="card stat red"><b id="statReports">0</b><span>بلاغات منتظرة</span></div>
+        <div class="card stat gold"><b id="statTickets">0</b><span>تذاكر دعم</span></div>
+        <div class="card stat green"><b id="statUsers">0</b><span>مستخدم مسجّل</span></div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>📝 آخر المنشورات</h3>
+          <div class="sub">تثبيت، تمييز، أو حذف أي منشور. البحث فوق بيفلتر القائمة.</div>
+          <div class="list" id="postsList"><div class="empty">جاري التحميل…</div></div>
+        </div>
+
+        <div class="card">
+          <h3>⚠️ البلاغات المنتظرة</h3>
+          <div class="sub">بلاغات المستخدمين على المنشورات.</div>
+          <div class="list" id="reportsList"><div class="empty">جاري التحميل…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== المستخدمون ===== -->
+    <section data-panel="users" class="hidden">
+      <div class="card" style="margin-bottom:14px">
+        <h3>🕊️ طلبات فك الحظر</h3>
+        <div class="sub">طلبات الاسترحام من المستخدمين المحظورين.</div>
+        <div class="list" id="appealsList" style="max-height:260px"><div class="empty">جاري التحميل…</div></div>
+      </div>
+      <div class="card">
+        <h3>👥 المستخدمون</h3>
+        <div class="sub">اضغط على أي مستخدم لمنح/خصم نقاط، حظر، أو تجميد. كل التغييرات بتتسجل في admin_logs.</div>
+        <div class="list" id="usersList"><div class="empty">جاري التحميل…</div></div>
+      </div>
+    </section>
+
+    <!-- ===== الاقتصاد ===== -->
+    <section data-panel="economy" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h3>📋 المهام اليومية</h3>
+          <div class="sub">عدّل الهدف والجائزة، أو أضف مهمة جديدة بالـ ID.</div>
+          <table>
+            <thead><tr><th>ID</th><th>العنوان</th><th>الهدف</th><th>الجائزة</th><th></th></tr></thead>
+            <tbody id="tasksBody"></tbody>
+          </table>
+          <div style="display:grid; grid-template-columns:1fr 1fr 90px 90px auto; gap:8px; margin-top:12px" class="addtask">
+            <input id="taskId" placeholder="ID (مثال: comment)">
+            <input id="taskTitle" placeholder="العنوان">
+            <input id="taskTarget" type="number" placeholder="الهدف">
+            <input id="taskReward" type="number" placeholder="الجائزة">
+            <button class="btn primary" onclick="addTask()">إضافة</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🎟️ أكواد الشحن</h3>
+          <div class="sub">أنشئ كود نقاط يستخدمه المستخدم مرة واحدة.</div>
+          <div class="field"><label>الكود</label><input id="codeStr" placeholder="مثال: EID2027"></div>
+          <div class="field"><label>عدد النقاط</label><input id="codeVal" type="number" placeholder="500"></div>
+          <button class="btn gold" onclick="createCode()">إنشاء الكود</button>
+
+          <h3 style="margin-top:22px">🏆 جوائز المسابقة</h3>
+          <div class="sub">إنهاء المسابقة وتسليم الجائزة لأعلى تصويت.</div>
+          <button class="btn danger" onclick="endContest()">⛔ إنهاء المسابقة الآن</button>
+        </div>
+
+        <div class="card">
+          <h3>🎯 مهام خاصة (Bounties)</h3>
+          <div class="sub">مهام بمكافأة بتتسلم يدوي للفائز.</div>
+          <div class="list" id="bountiesList" style="max-height:300px"><div class="empty">جاري التحميل…</div></div>
+          <div class="addtask" style="display:grid; grid-template-columns:1fr 90px auto; gap:8px; margin-top:12px">
+            <input id="bountyTask" placeholder="المهمة">
+            <input id="bountyReward" type="number" placeholder="الجائزة">
+            <button class="btn primary" onclick="addBounty()">إضافة</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>💸 سجل التحويلات</h3>
+          <div class="sub">آخر عمليات النقاط بين المستخدمين ومن الإدارة.</div>
+          <div class="list" id="transfersList" style="max-height:340px"><div class="empty">جاري التحميل…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== الإعدادات ===== -->
+    <section data-panel="settings" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h3>⚙️ حالة الموقع</h3>
+          <div class="switch">
+            <div><div class="t">🚧 وضع الصيانة</div><div class="d">يقفل الموقع لكل المستخدمين ما عدا الأدمن.</div></div>
+            <div class="sw off" id="swMaint" onclick="toggleMaintenance()"><i></i></div>
+          </div>
+          <div class="switch">
+            <div><div class="t">🚨 وضع الطوارئ الأحمر</div><div class="d">يخلي الموقع كله أحمر متحرك.</div></div>
+            <div class="sw off" id="swRed" onclick="toggleRedAlert()"><i></i></div>
+          </div>
+          <div class="switch">
+            <div><div class="t">💥 تخفيضات المتجر</div><div class="d">يخلي أسعار المتجر عليها شارة خصم.</div></div>
+            <div class="sw off" id="swSale" onclick="toggleFlashSale()"><i></i></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📢 رسائل للمستخدمين</h3>
+          <div class="field"><label>تنبيه عام (بيظهر كـ alert لكل من يفتح الموقع)</label>
+            <textarea id="alertMsg" rows="2" placeholder="مثال: الموقع هيتقفل للصيانة الساعة 10"></textarea></div>
+          <button class="btn primary" onclick="sendAlert()">إرسال التنبيه</button>
+
+          <div class="field" style="margin-top:18px"><label>شريط متحرك (Shoutout) — بيظهر أعلى الصفحة</label>
+            <input id="shoutMsg" placeholder="مثال: مبروك للفائزين 🎉"></div>
+          <button class="btn" onclick="sendShoutout()">تشغيل الشريط ساعة</button>
+        </div>
+
+        <div class="card">
+          <h3>📊 استفتاء الجمهور</h3>
+          <div class="sub">سؤال إجباري بيظهر لكل مستخدم لسه ما صوّتش.</div>
+          <div class="field"><label>السؤال</label><input id="pollQ" placeholder="مثال: تحب نضيف وضع ليلي؟"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button class="btn primary" onclick="savePoll(true)">تشغيل الاستفتاء</button>
+            <button class="btn" onclick="savePoll(false)">إيقافه</button>
+          </div>
+          <div id="pollStats" class="sub" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h3>⏰ أحداث مجدولة</h3>
+          <div class="sub">تنبيه، مطر نقاط، أو فلاش سيل في وقت محدد. بتنفذها اللوحة طالما الأدمن فاتحها.</div>
+          <div class="list" id="eventsList" style="max-height:240px"><div class="empty">جاري التحميل…</div></div>
+          <div class="addtask" style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:8px; margin-top:12px">
+            <select id="evType" style="padding:11px 12px; border-radius:11px; border:1px solid var(--line); background:rgba(2,6,23,.55); color:var(--text); font-size:13px">
+              <option value="alert">تنبيه</option>
+              <option value="rain">مطر نقاط</option>
+              <option value="flash_sale">فلاش سيل</option>
+            </select>
+            <input id="evMsg" placeholder="نص التنبيه">
+            <input id="evTime" type="datetime-local">
+            <button class="btn primary" onclick="addEvent()">جدولة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== أدوات خطيرة ===== -->
+    <section data-panel="danger" class="hidden">
+      <div class="zone">
+        <h3>☢️ منطقة الخطر</h3>
+        <div class="sub" style="color:#fca5a5">كل حاجة هنا محتاجة تأكيد مرتين، وبعضها مش بيترجع تاني.</div>
+
+        <div class="grid" style="margin-top:14px">
+          <div class="card">
+            <h3>🧹 تصفير نقاط كل المستخدمين</h3>
+            <div class="sub">بيخلي نقاط كل المستخدمين صفر. مفيش رجوع.</div>
+            <button class="btn danger" onclick="dangerAction('zeroPoints')">تصفير الاقتصاد</button>
+          </div>
+          <div class="card">
+            <h3>🚫 حظر جماعي</h3>
+            <div class="sub">يحظر كل المستخدمين غير الأدمنز فوراً.</div>
+            <button class="btn danger" onclick="dangerAction('massBan')">حظر الكل</button>
+          </div>
+          <div class="card">
+            <h3>🗑️ حذف البلاغات القديمة</h3>
+            <div class="sub">يمسح البلاغات الأقدم من أسبوع.</div>
+            <button class="btn danger" onclick="dangerAction('cleanReports')">تنظيف البلاغات</button>
+          </div>
+          <div class="card">
+            <h3>📣 حذف كل المنشورات المميزة</h3>
+            <div class="sub">يشيل التمييز والتثبيت من كل المنشورات.</div>
+            <button class="btn danger" onclick="dangerAction('clearFeatured')">إزالة التمييز</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- confirm dialog -->
+<div class="overlay" id="dlgOverlay">
+  <div class="dialog" id="dlg">
+    <h4 id="dlgTitle">تأكيد</h4>
+    <p id="dlgText"></p>
+    <input id="dlgInput" class="hidden" placeholder="">
+    <div class="actions">
+      <button class="btn danger" id="dlgOk">تأكيد</button>
+      <button class="btn ghost" id="dlgCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyApOI6himJWlTiccHc0SIbYpUoW0Vzv_Vs",
+  authDomain: "yousefprompts-public-58082.firebaseapp.com",
+  projectId: "yousefprompts-public-58082",
+  storageBucket: "yousefprompts-public-58082.firebasestorage.app",
+  messagingSenderId: "1029355042108",
+  appId: "1:1029355042108:web:b72df7144a0027c2e6da39",
+  measurementId: "G-JY7D5F10YT"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let ME = null, IS_ADMIN = false, ACTIVE = 'content';
+let USERS = [], POSTS = [], REPORTS = [], TASKS = {};
+const provider = new firebase.auth.GoogleAuthProvider();
+
+/* ---------- UI helpers ---------- */
+function toast(msg, err){
+  const t = document.getElementById('toast');
+  t.innerText = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.className='toast', 2600);
+}
+function confirmDialog({title, text, okText='تأكيد', danger=true, needText=null}){
+  return new Promise(resolve => {
+    const ov=document.getElementById('dlgOverlay'), dlg=document.getElementById('dlg');
+    const inp=document.getElementById('dlgInput');
+    document.getElementById('dlgTitle').innerText = title;
+    document.getElementById('dlgText').innerHTML = text;
+    const ok=document.getElementById('dlgOk'), cancel=document.getElementById('dlgCancel');
+    dlg.className = 'dialog' + (danger?' danger':'');
+    ok.innerText = okText;
+    ok.className = 'btn ' + (danger?'danger':'primary');
+    if(needText){ inp.classList.remove('hidden'); inp.value=''; inp.placeholder = needText; ok.disabled = true;
+      inp.oninput = () => { ok.disabled = (inp.value.trim() !== needText); };
+    } else { inp.classList.add('hidden'); inp.oninput=null; ok.disabled=false; }
+    ov.classList.add('show');
+    const done = (v)=>{ ov.classList.remove('show'); resolve(v); };
+    ok.onclick = ()=>done(true);
+    cancel.onclick = ()=>done(false);
+    ov.onclick = (e)=>{ if(e.target===ov) done(false); };
+  });
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function avatarFor(u, name){ return u || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`; }
+
+/* ---------- auth ---------- */
+async function login(){
+  try { await firebase.auth().signInWithPopup(provider); }
+  catch(e){ toast('تعذر تسجيل الدخول: ' + (e.code||e.message), true); }
+}
+firebase.auth().onAuthStateChanged(async (u)=>{
+  if(!u){ ME=null; IS_ADMIN=false; document.getElementById('app').classList.add('hidden');
+          document.getElementById('gate').classList.remove('hidden'); document.getElementById('whoChip').innerText='غير مسجل'; return; }
+  ME = u.email.split('@')[0];
+  document.getElementById('whoChip').innerHTML = '<b>'+esc(u.displayName||ME)+'</b>';
+  try { const d = await db.collection('admins').doc(u.email.toLowerCase()).get(); IS_ADMIN = d.exists; } catch(e){ IS_ADMIN=false; }
+  if(!IS_ADMIN){ document.getElementById('app').classList.add('hidden'); document.getElementById('gate').classList.remove('hidden'); return; }
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  loadAll();
+});
+
+/* ---------- tabs + search ---------- */
+document.getElementById('tabs').addEventListener('click', (e)=>{
+  const b = e.target.closest('.tab'); if(!b) return;
+  ACTIVE = b.dataset.tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t===b));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden', p.dataset.panel!==ACTIVE));
+  applySearch();
+});
+document.getElementById('searchInput').addEventListener('input', applySearch);
+function applySearch(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  document.querySelectorAll('.row[data-search]').forEach(r=>{
+    r.classList.toggle('hidden', q && !r.dataset.search.includes(q));
+  });
+}
+
+/* ---------- data ---------- */
+async function loadAll(){
+  loadCounts(); loadPosts(); loadReports(); loadUsers(); loadTasks(); loadSettings();
+  loadAppeals(); loadBounties(); loadTransfers(); loadPoll(); loadEvents();
+}
+
+async function loadCounts(){
+  try{
+    const [u,p,r,t] = await Promise.all([
+      db.collection('users').get(), db.collection('prompts').get(),
+      db.collection('reports').where('status','==','pending').get(),
+      db.collection('tickets').get()
+    ]);
+    document.getElementById('statUsers').innerText = u.size;
+    document.getElementById('statPosts').innerText = p.size;
+    document.getElementById('statReports').innerText = r.size;
+    document.getElementById('statTickets').innerText = t.size;
+    document.getElementById('badgeContent').innerText = r.size;
+    document.getElementById('badgeUsers').innerText = u.size;
+  }catch(e){ console.warn(e); }
+}
+
+async function loadPosts(){
+  const box = document.getElementById('postsList');
+  try{
+    const snap = await db.collection('prompts').orderBy('createdAt','desc').limit(80).get();
+    POSTS = []; snap.forEach(d=>POSTS.push({id:d.id, ...d.data()}));
+    if(!POSTS.length){ box.innerHTML = '<div class="empty">مفيش منشورات لسه.</div>'; return; }
+    box.innerHTML = POSTS.map(p=>{
+      const search = ((p.title||'')+' '+(p.author||'')).toLowerCase();
+      const flags = [p.isPinned?'📌':''].filter(Boolean).join(' ');
+      return `<div class="row" data-search="${esc(search)}">
+        <img class="av" src="${esc(avatarFor(p.authorImg,p.author))}">
+        <div class="main"><b>${esc(p.title||'بدون عنوان')} ${flags}</b>
+          <small>${esc(p.author||'?')} · ${p.type==='paid'?('مدفوع '+ (p.price||0) +'💰'):'مجاني'} · ❤️ ${p.likes||0}</small></div>
+        <button class="btn sm" onclick="pinPost('${p.id}', ${!!p.isPinned})">${p.isPinned?'إلغاء التثبيت':'تثبيت'}</button>
+        <button class="btn sm" onclick="featurePost('${p.id}')">تمييز</button>
+        <button class="btn sm danger" onclick="deletePost('${p.id}')">حذف</button>
+      </div>`;
+    }).join('');
+  }catch(e){ box.innerHTML = '<div class="empty">تعذر تحميل المنشورات: '+esc(e.message)+'</div>'; }
+}
+
+async function loadReports(){
+  const box = document.getElementById('reportsList');
+  try{
+    const snap = await db.collection('reports').where('status','==','pending').limit(50).get();
+    REPORTS = []; snap.forEach(d=>REPORTS.push({id:d.id, ...d.data()}));
+    if(!REPORTS.length){ box.innerHTML = '<div class="empty">مفيش بلاغات منتظرة 🎉</div>'; return; }
+    box.innerHTML = REPORTS.map(r=>{
+      const search = ((r.reason||'')+' '+(r.reporter||'')+' '+(r.postId||'')).toLowerCase();
+      return `<div class="row" data-search="${esc(search)}">
+        <div class="main"><b>⚠️ ${esc(r.reason||'بلاغ')}</b><small>من ${esc(r.reporter||'?')} على منشور ${esc((r.postId||'').slice(0,6))}…</small></div>
+        <button class="btn sm" onclick="ignoreReport('${r.id}')">تجاهل</button>
+      </div>`;
+    }).join('');
+  }catch(e){ box.innerHTML = '<div class="empty">تعذر تحميل البلاغات: '+esc(e.message)+'</div>'; }
+}
+
+async function loadUsers(){
+  const box = document.getElementById('usersList');
+  try{
+    const snap = await db.collection('users').orderBy('points','desc').limit(300).get();
+    USERS = []; snap.forEach(d=>USERS.push({id:d.id, ...d.data()}));
+    if(!USERS.length){ box.innerHTML = '<div class="empty">مفيش مستخدمين.</div>'; return; }
+    box.innerHTML = USERS.map(u=>{
+      const name = u.displayName || u.id;
+      const search = (u.id+' '+(u.displayName||'')).toLowerCase();
+      const state = u.isBanned ? '<span style="color:#fca5a5">محظور</span>' : (u.isFrozen ? '<span style="color:#fbbf24">مجمّد</span>' : '<span style="color:#34d399">نشط</span>');
+      return `<div class="row" data-search="${esc(search)}">
+        <img class="av" src="${esc(avatarFor(u.avatar,u.id))}">
+        <div class="main"><b>${esc(name)}</b><small>@${esc(u.id)} · ${u.points||0}💰 · ${u.xp||0} XP · ${state}</small></div>
+        <button class="btn sm" onclick="adjustPoints('${u.id}','${esc(name)}',1)">➕</button>
+        <button class="btn sm" onclick="adjustPoints('${u.id}','${esc(name)}',-1)">➖</button>
+        <button class="btn sm" onclick="setTitle('${u.id}')">لقب</button>
+        <button class="btn sm" onclick="toggleVerify('${u.id}', ${!!u.isVerified})">${u.isVerified?'إلغاء التوثيق':'توثيق'}</button>
+        <button class="btn sm ${u.isBanned?'':'danger'}" onclick="toggleBan('${u.id}', ${!!u.isBanned})">${u.isBanned?'فك الحظر':'حظر'}</button>
+      </div>`;
+    }).join('');
+  }catch(e){ box.innerHTML = '<div class="empty">تعذر تحميل المستخدمين: '+esc(e.message)+'</div>'; }
+}
+
+async function loadTasks(){
+  try{
+    const d = await db.collection('system').doc('daily_tasks').get();
+    TASKS = d.exists ? d.data() : {};
+    const body = document.getElementById('tasksBody');
+    body.innerHTML = Object.entries(TASKS).filter(([k])=>k!=='resetHour').map(([k,v])=>`
+      <tr><td>${esc(k)}</td><td>${esc(v.title||'')}</td><td>${v.target||0}</td><td>${v.reward||0}</td>
+      <td><button class="btn sm danger" onclick="deleteTask('${esc(k)}')">حذف</button></td></tr>`).join('')
+      || '<tr><td colspan="5" class="empty">مفيش مهام</td></tr>';
+  }catch(e){ console.warn(e); }
+}
+
+async function loadSettings(){
+  try{
+    const d = await db.collection('system').doc('site_state').get();
+    const s = d.exists ? d.data() : {};
+    setSwitch('swMaint', !!s.maintenance);
+    setSwitch('swRed', s.mode === 'red_alert');
+    setSwitch('swSale', !!s.flashSale);
+  }catch(e){ console.warn(e); }
+}
+function setSwitch(id, on){ const el=document.getElementById(id); if(el){ el.classList.toggle('on', on); el.classList.toggle('off', !on); } }
+
+/* ---------- actions: content ---------- */
+async function pinPost(id, isPinned){
+  const ok = await confirmDialog({title: isPinned?'إلغاء التثبيت؟':'تثبيت المنشور؟', text:'المنشور المثبت بيظهر فوق كل المنشورات.', okText: isPinned?'إلغاء التثبيت':'تثبيت', danger:false});
+  if(!ok) return;
+  try{ await db.collection('prompts').doc(id).update({isPinned: !isPinned}); toast('تم'); loadPosts(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function featurePost(id){
+  const ok = await confirmDialog({title:'تمييز المنشور؟', text:'المنشور المميز بيظهر في الأول مع شارة 🚀 لمدة 24 ساعة.', okText:'تمييز', danger:false});
+  if(!ok) return;
+  try{ const until = new Date(Date.now()+24*3600*1000);
+       await db.collection('prompts').doc(id).update({featuredUntil: until}); toast('تم التمييز'); loadPosts(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function deletePost(id){
+  const ok = await confirmDialog({title:'حذف المنشور؟', text:'الحذف نهائي ومش بيرجع. متأكد؟', okText:'حذف نهائي'});
+  if(!ok) return;
+  try{ await db.collection('prompts').doc(id).delete(); toast('اتحذف'); loadPosts(); loadCounts(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function ignoreReport(id){
+  try{ await db.collection('reports').doc(id).update({status:'ignored'}); toast('اتجاهل'); loadReports(); loadCounts(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* ---------- actions: users ---------- */
+async function adjustPoints(uid, name, sign){
+  const amountStr = await promptAmount((sign>0?'منح نقاط لـ ':'خصم نقاط من ') + name);
+  if(!amountStr) return;
+  const amount = parseInt(amountStr, 10);
+  if(!amount || amount<=0) return toast('رقم غير صحيح', true);
+  try{
+    await db.collection('users').doc(uid).update({points: firebase.firestore.FieldValue.increment(sign*amount)});
+    await db.collection('admin_logs').add({type:'points', by:ME, to:uid, amount:sign*amount, at:new Date()});
+    toast((sign>0?'اتمنح ':'اتخصم ')+amount+' نقطة'); loadUsers();
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+function promptAmount(title){
+  return new Promise(resolve=>{
+    const ov=document.getElementById('dlgOverlay'), dlg=document.getElementById('dlg'), inp=document.getElementById('dlgInput');
+    document.getElementById('dlgTitle').innerText = title;
+    document.getElementById('dlgText').innerHTML = 'اكتب العدد (مثال: 500)';
+    dlg.className='dialog'; inp.classList.remove('hidden'); inp.value=''; inp.placeholder='500'; inp.type='number';
+    const ok=document.getElementById('dlgOk'), cancel=document.getElementById('dlgCancel');
+    ok.innerText='تأكيد'; ok.className='btn primary'; ok.disabled=false;
+    ov.classList.add('show'); setTimeout(()=>inp.focus(),50);
+    const done=v=>{ ov.classList.remove('show'); inp.type='text'; resolve(v); };
+    ok.onclick=()=>done(inp.value); cancel.onclick=()=>done(null); ov.onclick=e=>{ if(e.target===ov) done(null); };
+  });
+}
+async function toggleBan(uid, isBanned){
+  const ok = await confirmDialog({
+    title: isBanned?'فك الحظر؟':'حظر المستخدم؟',
+    text: isBanned? `هيرجع <b>${esc(uid)}</b> يقدر يستخدم الموقع.` : `هيتقفل حساب <b>${esc(uid)}</b> ومش هيقدر يدخل.`,
+    okText: isBanned?'فك الحظر':'حظر', danger: !isBanned});
+  if(!ok) return;
+  try{ await db.collection('users').doc(uid).update({isBanned: !isBanned});
+       await db.collection('admin_logs').add({type: isBanned?'unban':'ban', by:ME, to:uid, at:new Date()});
+       toast(isBanned?'اتفك الحظر':'اتحظر'); loadUsers(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* ---------- actions: economy ---------- */
+async function addTask(){
+  const id=document.getElementById('taskId').value.trim(), title=document.getElementById('taskTitle').value.trim();
+  const target=parseInt(document.getElementById('taskTarget').value,10), reward=parseInt(document.getElementById('taskReward').value,10);
+  if(!id||!title||!target||!reward) return toast('املأ كل الحقول', true);
+  try{ await db.collection('system').doc('daily_tasks').set({[id]:{title,target,reward}}, {merge:true}); toast('اتضافت'); loadTasks(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function deleteTask(id){
+  const ok = await confirmDialog({title:'حذف المهمة؟', text:`هتتشال مهمة <b>${esc(id)}</b> من كل المستخدمين.`, okText:'حذف'});
+  if(!ok) return;
+  try{ await db.collection('system').doc('daily_tasks').update({[id]: firebase.firestore.FieldValue.delete()}); toast('اتحذفت'); loadTasks(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function createCode(){
+  const code=document.getElementById('codeStr').value.trim(), val=parseInt(document.getElementById('codeVal').value,10);
+  if(!code||!val) return toast('اكتب الكود والقيمة', true);
+  try{ await db.collection('redeem_codes').doc(code).set({points:val, used:false, createdBy:ME, createdAt:new Date()}); toast('اتعمل الكود '+code); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function endContest(){
+  const ok = await confirmDialog({title:'إنهاء المسابقة؟', text:'هيتم تسليم الجائزة لأعلى تصويت ومسح كل المشاركات.', okText:'إنهاء'});
+  if(!ok) return;
+  try{
+    const s = await db.collection('contest_entries').orderBy('votes','desc').limit(1).get();
+    if(s.empty) return toast('مفيش مشاركات', true);
+    const w = s.docs[0].data();
+    await db.collection('users').doc(w.nominatedBy).update({points: firebase.firestore.FieldValue.increment(500)});
+    const all = await db.collection('contest_entries').get(); const b = db.batch();
+    all.forEach(d=>b.delete(d.ref)); await b.commit();
+    toast('فاز '+w.nominatedBy);
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* ---------- actions: settings ---------- */
+async function toggleMaintenance(){
+  const el=document.getElementById('swMaint'), on=!el.classList.contains('on');
+  const ok = await confirmDialog({title: on?'تشغيل وضع الصيانة؟':'إيقاف وضع الصيانة؟',
+    text: on?'الموقع هيتقفل لكل المستخدمين ما عدا الأدمن.':'الموقع هيرجع يفتح للكل.', okText:'تأكيد', danger:on});
+  if(!ok) return;
+  try{ await db.collection('system').doc('site_state').set({maintenance:on},{merge:true}); setSwitch('swMaint',on); toast(on?'الصيانة شغالة':'الصيانة اتوقفت'); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function toggleRedAlert(){
+  const el=document.getElementById('swRed'), on=!el.classList.contains('on');
+  try{ await db.collection('system').doc('site_state').set({mode: on?'red_alert':'normal'},{merge:true}); setSwitch('swRed',on); toast(on?'وضع الطوارئ':'اتوقف'); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function toggleFlashSale(){
+  const el=document.getElementById('swSale'), on=!el.classList.contains('on');
+  try{ await db.collection('system').doc('site_state').set({flashSale:on},{merge:true}); setSwitch('swSale',on); toast(on?'الخصم شغال':'الخصم اتوقف'); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function sendAlert(){
+  const msg=document.getElementById('alertMsg').value.trim(); if(!msg) return toast('اكتب نص التنبيه', true);
+  const ok = await confirmDialog({title:'إرسال التنبيه للكل؟', text: esc(msg), okText:'إرسال', danger:false});
+  if(!ok) return;
+  try{ await db.collection('system').doc('global_alert').set({msg, time:new Date()}); document.getElementById('alertMsg').value=''; toast('اتبعت'); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+async function sendShoutout(){
+  const text=document.getElementById('shoutMsg').value.trim(); if(!text) return toast('اكتب النص', true);
+  try{ await db.collection('system').doc('shoutout').set({text, user:ME, activeUntil: new Date(Date.now()+3600*1000)}); document.getElementById('shoutMsg').value=''; toast('الشريط شغال ساعة'); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* ---------- actions: danger (تأكيد مزدوج) ---------- */
+const DANGER = {
+  zeroPoints: {title:'تصفير نقاط كل المستخدمين', desc:'هيتم تصفير نقاط <b>كل</b> المستخدمين. مفيش رجوع.', word:'تصفير'},
+  massBan:    {title:'حظر كل المستخدمين', desc:'كل المستخدمين (ما عدا الأدمنز) هيتحظروا فوراً.', word:'حظر'},
+  cleanReports:{title:'حذف البلاغات القديمة', desc:'هيتم حذف كل البلاغات الأقدم من أسبوع.', word:'حذف'},
+  clearFeatured:{title:'إزالة التمييز والتثبيت', desc:'هيتم شيل التمييز والتثبيت من كل المنشورات.', word:'إزالة'}
+};
+async function dangerAction(key){
+  const d = DANGER[key];
+  const first = await confirmDialog({title: d.title+' — تأكيد 1 من 2', text: d.desc, okText:'متأكد، كمّل'});
+  if(!first) return;
+  const second = await confirmDialog({title: d.title+' — تأكيد 2 من 2',
+      text:`اكتب كلمة <b>${d.word}</b> عشان التنفيذ يتم.`, okText:'تنفيذ', needText: d.word});
+  if(!second) return;
+  try{
+    if(key==='zeroPoints'){
+      const snap = await db.collection('users').get(); const b = db.batch();
+      snap.forEach(doc=>b.update(doc.ref,{points:0})); await b.commit();
+      toast('اتصفّر اقتصاد كل المستخدمين');
+    } else if(key==='massBan'){
+      const snap = await db.collection('users').get(); const b = db.batch(); let n=0;
+      snap.forEach(doc=>{ if(doc.id!==ME){ b.update(doc.ref,{isBanned:true}); n++; } });
+      await b.commit(); toast('اتحظر '+n+' مستخدم');
+    } else if(key==='cleanReports'){
+      const weekAgo = new Date(Date.now()-7*24*3600*1000);
+      const snap = await db.collection('reports').where('timestamp','<',weekAgo).get();
+      const b = db.batch(); snap.forEach(doc=>b.delete(doc.ref)); await b.commit();
+      toast('اتمسح '+snap.size+' بلاغ');
+    } else if(key==='clearFeatured'){
+      const snap = await db.collection('prompts').get(); const b = db.batch();
+      snap.forEach(doc=>b.update(doc.ref,{isPinned:false, featuredUntil:null})); await b.commit();
+      toast('اتشال التمييز');
+    }
+    await db.collection('admin_logs').add({type:'danger_'+key, by:ME, at:new Date()});
+    loadAll();
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* ================= أدوات إضافية ================= */
+
+/* --- طلبات فك الحظر --- */
+async function loadAppeals(){
+  const box = document.getElementById('appealsList');
+  try{
+    const snap = await db.collection('ban_appeals').get();
+    if(snap.empty){ box.innerHTML = '<div class="empty">مفيش طلبات فك حظر 🎉</div>'; return; }
+    const rows = [];
+    snap.forEach(d=>rows.push({id:d.id, ...d.data()}));
+    box.innerHTML = rows.map(a=>`
+      <div class="row" data-search="${esc(((a.user||'')+' '+(a.message||'')).toLowerCase())}">
+        <div class="main"><b>${esc(a.user||'?')}</b><small>${esc(a.message||'')}</small></div>
+        <button class="btn sm primary" onclick="approveAppeal('${a.id}','${esc(a.user||'')}')">فك الحظر</button>
+        <button class="btn sm danger" onclick="rejectAppeal('${a.id}')">رفض</button>
+      </div>`).join('');
+  }catch(e){ box.innerHTML = '<div class="empty">تعذر التحميل: '+esc(e.message)+'</div>'; }
+}
+async function approveAppeal(id, user){
+  const ok = await confirmDialog({title:'فك الحظر؟', text:`هيرجع <b>${esc(user)}</b> يقدر يستخدم الموقع، والطلب هيتشال.`, okText:'فك الحظر', danger:false});
+  if(!ok) return;
+  try{
+    await db.collection('users').doc(user).update({isBanned:false});
+    await db.collection('ban_appeals').doc(id).delete();
+    await db.collection('admin_logs').add({type:'unban', by:ME, to:user, at:new Date()});
+    toast('اتفك الحظر'); loadAppeals(); loadUsers();
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+async function rejectAppeal(id){
+  const ok = await confirmDialog({title:'رفض الطلب؟', text:'الطلب هيتشال من غير ما يتفك الحظر.', okText:'رفض'});
+  if(!ok) return;
+  try{ await db.collection('ban_appeals').doc(id).delete(); toast('اترفض'); loadAppeals(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* --- مهام خاصة --- */
+async function loadBounties(){
+  const box = document.getElementById('bountiesList');
+  try{
+    const snap = await db.collection('bounties').orderBy('createdAt','desc').limit(30).get();
+    if(snap.empty){ box.innerHTML = '<div class="empty">مفيش مهام خاصة.</div>'; return; }
+    const rows = []; snap.forEach(d=>rows.push({id:d.id, ...d.data()}));
+    box.innerHTML = rows.map(b=>`
+      <div class="row" data-search="${esc(((b.task||'')).toLowerCase())}">
+        <div class="main"><b>${esc(b.task||'')}</b><small>${b.reward||0}💰</small></div>
+        <button class="btn sm gold" onclick="endBounty('${b.id}', ${b.reward||0})">تسليم الجائزة</button>
+        <button class="btn sm danger" onclick="deleteBounty('${b.id}')">حذف</button>
+      </div>`).join('');
+  }catch(e){ box.innerHTML = '<div class="empty">تعذر التحميل: '+esc(e.message)+'</div>'; }
+}
+async function addBounty(){
+  const task = document.getElementById('bountyTask').value.trim();
+  const reward = parseInt(document.getElementById('bountyReward').value,10);
+  if(!task || !reward) return toast('اكتب المهمة والجائزة', true);
+  try{
+    await db.collection('bounties').add({task, reward, createdAt:new Date(), createdBy:ME});
+    document.getElementById('bountyTask').value=''; document.getElementById('bountyReward').value='';
+    toast('اتضافت'); loadBounties();
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+async function endBounty(id, reward){
+  const winner = await askText('تسليم الجائزة', 'اسم المستخدم الفائز', '');
+  if(!winner) return;
+  const ok = await confirmDialog({title:'تسليم الجائزة؟', text:`هيتم تحويل <b>${reward}💰</b> لـ <b>${esc(winner)}</b> وحذف المهمة.`, okText:'تسليم'});
+  if(!ok) return;
+  try{
+    await db.collection('users').doc(winner.trim()).update({points: firebase.firestore.FieldValue.increment(reward)});
+    await db.collection('bounties').doc(id).delete();
+    await db.collection('admin_logs').add({type:'bounty', by:ME, to:winner.trim(), amount:reward, at:new Date()});
+    toast('اتسلمت الجائزة'); loadBounties();
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+async function deleteBounty(id){
+  const ok = await confirmDialog({title:'حذف المهمة؟', text:'هتتشال من غير جائزة.', okText:'حذف'});
+  if(!ok) return;
+  try{ await db.collection('bounties').doc(id).delete(); toast('اتحذفت'); loadBounties(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* --- سجل التحويلات --- */
+async function loadTransfers(){
+  const box = document.getElementById('transfersList');
+  try{
+    const snap = await db.collection('admin_logs').orderBy('at','desc').limit(40).get();
+    if(snap.empty){ box.innerHTML = '<div class="empty">مفيش عمليات مسجلة.</div>'; return; }
+    const rows = []; snap.forEach(d=>rows.push(d.data()));
+    box.innerHTML = rows.map(t=>{
+      const kind = t.type==='transfer' ? 'تحويل' : (t.type==='ban'?'حظر':(t.type==='unban'?'فك حظر':(t.type==='points'?'نقاط':(t.type||''))));
+      const who = t.from || t.by || '?';
+      const to = t.to || '';
+      const amt = (t.amount!==undefined && t.amount!==null) ? (' · ' + t.amount + '💰') : '';
+      return `<div class="row" data-search="${esc(((who+' '+to+' '+kind)).toLowerCase())}">
+        <div class="main"><b>${esc(kind)}: ${esc(who)}${to?(' ← '+esc(to)):''}</b><small>${esc(t.at && t.at.toDate ? t.at.toDate().toLocaleString('ar-EG') : '')}${amt}</small></div>
+      </div>`;
+    }).join('');
+  }catch(e){ box.innerHTML = '<div class="empty">تعذر التحميل: '+esc(e.message)+'</div>'; }
+}
+
+/* --- استفتاء --- */
+async function loadPoll(){
+  try{
+    const d = await db.collection('system').doc('active_poll').get();
+    const p = d.exists ? d.data() : {};
+    if(p.question) document.getElementById('pollQ').value = p.question;
+    document.getElementById('pollStats').innerHTML = p.isActive
+      ? `شغال: <b>${esc(p.question||'')}</b> · نعم ${p.yesVotes||0} / لا ${p.noVotes||0} · صوّت ${(p.voters||[]).length}`
+      : 'الاستفتاء مش شغال دلوقتي.';
+  }catch(e){ console.warn(e); }
+}
+async function savePoll(active){
+  const q = document.getElementById('pollQ').value.trim();
+  if(active && !q) return toast('اكتب السؤال', true);
+  const ok = await confirmDialog({title: active?'تشغيل الاستفتاء؟':'إيقاف الاستفتاء؟',
+    text: active? 'هيظهر لكل مستخدم لسه ما صوّتش.' : 'هيتشال من عند الكل.', okText:'تأكيد', danger:false});
+  if(!ok) return;
+  try{
+    const payload = active ? {question:q, isActive:true, yesVotes:0, noVotes:0, voters:[]} : {isActive:false};
+    await db.collection('system').doc('active_poll').set(payload, {merge:true});
+    toast(active?'الاستفتاء شغال':'الاستفتاء اتوقف'); loadPoll();
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* --- أحداث مجدولة --- */
+async function loadEvents(){
+  const box = document.getElementById('eventsList');
+  try{
+    const snap = await db.collection('scheduled_events').orderBy('executeAt','asc').limit(20).get();
+    if(snap.empty){ box.innerHTML = '<div class="empty">مفيش أحداث مجدولة.</div>'; return; }
+    const rows = []; snap.forEach(d=>rows.push({id:d.id, ...d.data()}));
+    box.innerHTML = rows.map(ev=>{
+      const when = ev.executeAt && ev.executeAt.toDate ? ev.executeAt.toDate().toLocaleString('ar-EG') : '';
+      const label = ev.type==='alert'?'تنبيه':(ev.type==='rain'?'مطر نقاط':(ev.type==='flash_sale'?'فلاش سيل':'انتهاء فلاش سيل'));
+      const st = ev.status==='pending' ? '⏳' : '✅';
+      return `<div class="row">
+        <div class="main"><b>${st} ${label}</b><small>${esc(when)} ${ev.message?('· '+esc(ev.message)):''}</small></div>
+        <button class="btn sm danger" onclick="deleteEvent('${ev.id}')">حذف</button>
+      </div>`;
+    }).join('');
+  }catch(e){ box.innerHTML = '<div class="empty">تعذر التحميل: '+esc(e.message)+'</div>'; }
+}
+async function addEvent(){
+  const type = document.getElementById('evType').value;
+  const msg = document.getElementById('evMsg').value.trim();
+  const timeStr = document.getElementById('evTime').value;
+  if(!timeStr) return toast('حدد الوقت', true);
+  const when = new Date(timeStr);
+  if(when <= new Date()) return toast('الوقت لازم يكون في المستقبل', true);
+  try{
+    await db.collection('scheduled_events').add({type, message:msg, executeAt:when, status:'pending', createdBy:ME});
+    document.getElementById('evMsg').value=''; document.getElementById('evTime').value='';
+    toast('اتجدول'); loadEvents();
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+async function deleteEvent(id){
+  const ok = await confirmDialog({title:'حذف الحدث؟', text:'هيتشال من غير ما يتنفذ.', okText:'حذف'});
+  if(!ok) return;
+  try{ await db.collection('scheduled_events').doc(id).delete(); toast('اتحذف'); loadEvents(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* --- الألقاب والتوثيق --- */
+function askText(title, placeholder, initial){
+  return new Promise(resolve=>{
+    const ov=document.getElementById('dlgOverlay'), dlg=document.getElementById('dlg'), inp=document.getElementById('dlgInput');
+    document.getElementById('dlgTitle').innerText = title;
+    document.getElementById('dlgText').innerHTML = 'اكتب النص:';
+    dlg.className='dialog'; inp.classList.remove('hidden'); inp.value = initial||''; inp.placeholder=placeholder; inp.type='text';
+    const ok=document.getElementById('dlgOk'), cancel=document.getElementById('dlgCancel');
+    ok.innerText='حفظ'; ok.className='btn primary'; ok.disabled=false;
+    ov.classList.add('show'); setTimeout(()=>inp.focus(),50);
+    const done=v=>{ ov.classList.remove('show'); resolve(v); };
+    ok.onclick=()=>done(inp.value); cancel.onclick=()=>done(null); ov.onclick=e=>{ if(e.target===ov) done(null); };
+  });
+}
+async function setTitle(uid){
+  const u = USERS.find(x=>x.id===uid) || {};
+  const cur = u.customTitle || '';
+  const title = await askText('لقب مخصص لـ ' + uid, 'مثال: أسطورة البرومبت', cur);
+  if(title === null) return;
+  try{
+    await db.collection('users').doc(uid).update({customTitle: title.trim() || null});
+    toast('اتحفظ اللقب'); loadUsers();
+  }catch(e){ toast('فشل: '+e.message, true); }
+}
+async function toggleVerify(uid, cur){
+  const ok = await confirmDialog({title: cur?'إلغاء التوثيق؟':'توثيق المستخدم؟',
+    text: cur? 'هتشيل علامة التوثيق ☑️.' : 'هيظهر جنبه علامة التوثيق ☑️.', okText:'تأكيد', danger:false});
+  if(!ok) return;
+  try{ await db.collection('users').doc(uid).update({isVerified: !cur}); toast('تم'); loadUsers(); }
+  catch(e){ toast('فشل: '+e.message, true); }
+}
+
+/* --- تشغيل الأحداث المجدولة (طالما اللوحة مفتوحة) --- */
+setInterval(async ()=>{
+  if(!IS_ADMIN) return;
+  try{
+    const now = new Date();
+    const snap = await db.collection('scheduled_events').where('status','==','pending').where('executeAt','<=',now).get();
+    if(snap.empty) return;
+    for(const doc of snap.docs){
+      const ev = doc.data();
+      await db.collection('scheduled_events').doc(doc.id).update({status:'completed'});
+      if(ev.type==='alert') await db.collection('system').doc('global_alert').set({msg:ev.message, time:new Date()});
+      else if(ev.type==='rain'){
+        const five = new Date(Date.now()-5*60*1000);
+        const users = await db.collection('users').where('lastSeen','>',five).get();
+        const b = db.batch(); users.forEach(u=>b.update(u.ref,{points:firebase.firestore.FieldValue.increment(100)})); await b.commit();
+      }
+      else if(ev.type==='flash_sale') await db.collection('system').doc('site_state').set({flashSale:true},{merge:true});
+      else if(ev.type==='end_flash_sale') await db.collection('system').doc('site_state').set({flashSale:false},{merge:true});
+    }
+    loadEvents(); loadSettings();
+  }catch(e){ /* صامت */ }
+}, 60000);
+</script>
+</body>
+</html>
