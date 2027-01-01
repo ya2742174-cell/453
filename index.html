@@ -82,7 +82,7 @@
         header { display: flex; align-items: center; justify-content: space-between; padding: 10px 5%; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; height: 60px; }
         main { padding: 15px 5%; max-width: 1300px; margin: 0 auto; }
         .grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
-        @media (max-width: 900px) { header { padding: 10px 15px; } main { padding: 10px; } .grid { display: flex; flex-direction: column; } section { order: 1; width: 100%; } aside { order: 2; width: 100%; margin-top: 20px; } .header-title { display: none; } }
+        @media (max-width: 900px) { header { padding: 10px 15px; } main { padding: 10px; } .grid { display: flex; flex-direction: column; } section { order: 1; width: 100%; } aside { order: 2; width: 100%; margin-top: 20px; } .header-title { font-size: 16px !important; } }
 
         .card { background: var(--card-bg); backdrop-filter: blur(12px); border-radius: 16px; padding: 15px; border: 1px solid var(--glass-border); margin-bottom: 15px; transition: 0.3s; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         button { background: linear-gradient(90deg, var(--accent), var(--secondary)); border: none; color: white; padding: 10px 15px; border-radius: 10px; cursor: pointer; transition: 0.3s; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; white-space: nowrap; }
@@ -246,6 +246,75 @@
         .task-progress-bg { background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; width: 100px; margin-top: 5px; overflow: hidden; }
         .task-progress-fill { background: var(--accent); height: 100%; transition: width 0.3s; }
 
+
+        /* ===== إصلاحات يناير 2027 ===== */
+        /* 1) اتجاه النصوص: الإنجليزي والكود يقرأوا صح جوه صفحة RTL */
+        .content-box { unicode-bidi: plaintext; text-align: start; }
+        .content-box pre, .content-box pre code,
+        pre[class*="language-"], code[class*="language-"] {
+            direction: ltr !important;
+            text-align: left !important;
+            unicode-bidi: isolate;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+        }
+        .content-box pre.post-code {
+            white-space: pre;
+            overflow-x: auto;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 8px 0;
+            background: rgba(0, 0, 0, 0.45) !important;
+            border: 1px solid var(--glass-border);
+            text-shadow: none;
+        }
+        .content-box pre.post-code code {
+            background: none !important;
+            text-shadow: none !important;
+            font-size: 12.5px;
+            line-height: 1.65;
+            color: #e2e8f0;
+        }
+        .post h4, .post .post-title { unicode-bidi: plaintext; }
+        /* 2) الهيدر على الموبايل: اسم الموقع يظهر بدل ما كان بيختفي */
+        .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 0 auto; }
+        .brand-plain { display: none; }
+        .header-title { flex: 0 0 auto; white-space: nowrap; }
+        .header-controls { flex: 0 1 auto; }
+        @media (max-width: 600px) {
+            header { height: auto; min-height: 56px; padding: 8px 10px; gap: 8px; flex-wrap: nowrap; }
+            .brand { gap: 6px; }
+            .brand-fancy { display: none; }
+            .brand-plain { display: inline; font-size: 15px; letter-spacing: 0.5px; }
+            .header-title { font-size: 15px !important; }
+            .header-controls { gap: 5px; }
+            .header-controls .btn-icon { min-width: 32px; padding: 6px; }
+            #userDisplay { padding: 3px 7px; gap: 5px; }
+            #pts { font-size: 11px; }
+            .level-badge { font-size: 9px; padding: 1px 4px; margin-right: 2px; }
+            #uAvatar { width: 24px; height: 24px; }
+        }
+        /* 3) شريط الأقسام على الموبايل: شبكة 4×2 بدل شريط 741px يطلع بره الشاشة */
+        @media (max-width: 700px) {
+            .nav-tabs {
+                display: grid !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 6px;
+                overflow: visible;
+                padding-bottom: 0;
+            }
+            .nav-tab {
+                width: 100%;
+                font-size: 11px;
+                padding: 9px 2px;
+                border-radius: 12px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+        @media (max-width: 380px) {
+            .nav-tab { font-size: 10px; padding: 8px 1px; }
+        }
     </style>
 </head>
 <body>
@@ -310,9 +379,9 @@
     </div>
 
     <header>
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div style="font-size:24px;">🚀</div>
-            <div><h1 class="header-title" style="font-size:18px; margin:0; font-weight:700;">ℙ𝕣𝕠𝕞𝕖𝕥 𝔸𝕚</h1></div>
+        <div class="brand">
+            <div style="font-size:22px; line-height:1;">🚀</div>
+            <h1 class="header-title" style="font-size:18px; margin:0; font-weight:700;"><span class="brand-fancy">ℙ𝕣𝕠𝕞𝕖𝕥 𝔸𝕚</span><span class="brand-plain">Promet Ai</span></h1>
         </div>
         
         <div class="header-controls" style="display:flex; align-items:center; gap:8px;">
@@ -515,7 +584,7 @@
                                     <span id="chatTitle">الدعم الفني</span>
                                 </div>
                                 <div id="dmMessages" class="chat-messages">
-                                    <div style="text-align:center; margin-top:20px; opacity:0.7;">جاري التحميل...</div>
+                                    <div style="text-align:center; margin-top:20px; opacity:0.7;">سجّل الدخول لعرض محادثات الدعم 💬</div>
                                 </div>
                                 <div style="padding:10px; display:flex; gap:10px; border-top:1px solid var(--glass-border);">
                                     <input id="dmInput" placeholder="اكتب رسالة..." style="margin:0;">
@@ -892,7 +961,6 @@
                         <div id="anthemControl" style="display:none; margin-bottom:10px;">
                             <input id="anthemUrl" placeholder="رابط يوتيوب أو MP3 للنغمة..." style="font-size:12px;">
                         </div>
-                        <input id="editPass" type="password" placeholder="كلمة المرور الجديدة">
                         <input type="file" id="avatarUpload" accept="image/*" style="font-size:12px;">
                         <div style="font-size:10px; color:var(--text-muted); margin-bottom:10px;">⚠️ الحد الأقصى لحجم الصورة: 1 ميجابايت</div>
                         <button onclick="saveProfile()" style="width:100%">💾 حفظ</button>
@@ -947,7 +1015,9 @@
             return (match && match[2].length === 11) ? match[2] : null;
         }
 
-        const ADMINS = ["ya2742174", "MakariOs"];
+        // الأدمن اتقفل في مكان واحد آمن: مجموعة admins في Firestore (مفتاح المستند = إيميل الأدمن).
+        // القواعد (Firestore Rules) هي اللي بتحمي عمليات الأدمن فعلياً، والدالة دي بتستخدم للواجهة بس.
+        let isAdminUser = false;
         const SUPER_ADMIN = "ya2742174"; 
         
         let userData = {};
@@ -1220,7 +1290,7 @@ if(!adminGhostMode) {
                 if(doc.exists) {
                     TASK_CONFIG = doc.data();
                     renderDailyTasks();
-                    if(ADMINS.includes(user) && document.getElementById('adminPanel').style.display === 'flex') {
+                    if(isAdminUser && document.getElementById('adminPanel').style.display === 'flex') {
                         loadAdminDailyTasks(); 
                     }
                 }
@@ -1263,7 +1333,7 @@ if(!adminGhostMode) {
                 if(doc.exists) {
                     const data = doc.data();
                     
-                    if(data.maintenance && !ADMINS.includes(user)) {
+                    if(data.maintenance && !isAdminUser) {
                         document.body.classList.add('maintenance-active');
                     } else {
                         document.body.classList.remove('maintenance-active');
@@ -1296,7 +1366,7 @@ if(!adminGhostMode) {
                 
                 if(snapshot.empty) return;
 
-                const isAdmin = ADMINS.includes(user);
+                const isAdmin = isAdminUser;
 
                 snapshot.forEach(doc => {
                     const b = doc.data();
@@ -1339,11 +1409,13 @@ if(!adminGhostMode) {
                 }
             });
 
-            if(ADMINS.includes(user)) {
+            if(isAdminUser) {
                 document.getElementById('adminBtn').style.display = 'inline-flex';
                 document.getElementById('adminContestControls').style.display = 'block';
                 document.getElementById('supportChatContainer').classList.add('admin-mode');
                 renderAdminUserList(); 
+                const dmBox = document.getElementById('dmMessages');
+                if(dmBox) dmBox.innerHTML = '<div style="text-align:center; margin-top:20px; opacity:0.6;">اختر تذكرة من القائمة لعرض المحادثة 💬</div>';
                 loadScheduledEvents(); 
                 loadAdminPollStats(); 
                 loadAdminDailyTasks(); 
@@ -2326,6 +2398,40 @@ async function equipItem(itemId, type) {
             return filtered;
         }
 
+        // بيكتشف لو المنشور كود حقيقي ولا نص عادي (قبل كده أي كلمة فيها const كانت بتتحول لبلوك كود)
+        function guessCodeLang(text) {
+            if (/\bdef\s+\w+\s*\(|\bprint\(|\bself\.|^import\s+\w+/m.test(text)) return 'python';
+            if (/\b(const|let|var)\s+\w+|=>|console\.log|function\s*\w*\s*\(/.test(text)) return 'javascript';
+            if (/<[a-zA-Z][\s\S]*>/.test(text)) return 'markup';
+            return 'none';
+        }
+
+        function detectCodeBlock(raw) {
+            if (!raw) return { isCode: false };
+            const text = String(raw).replace(/\r\n/g, '\n');
+            const fence = text.match(/^\s*```([a-zA-Z0-9+#._-]*)\n([\s\S]*?)```\s*$/);
+            if (fence) {
+                const tag = (fence[1] || '').toLowerCase();
+                const langMap = { js: 'javascript', ts: 'javascript', py: 'python', html: 'markup', json: 'json', sh: 'bash' };
+                return { isCode: true, lang: langMap[tag] || tag || guessCodeLang(fence[2]), body: escapeHtml(fence[2]) };
+            }
+            const lines = text.split('\n').filter(l => l.trim().length);
+            if (lines.length < 3) return { isCode: false };
+            const patterns = [
+                /^\s*(const|let|var|function|class|def|import|from|export|async|await|return|if|for|while|try|catch|public|private|void|int|string|print|console\.log|#include|<!DOCTYPE|<html|<div|<script|@media)/,
+                /[{};]\s*$/,
+                /=>/,
+                /^\s*[\w$.\[\]'\"]+\s*[=:]\s*\S/,
+                /^\s*(\/\/|#|\/\*|\*)/,
+                /^\s*<\/?[a-zA-Z][\w-]*(\s|>|\/)/
+            ];
+            let hits = 0;
+            lines.forEach(l => { if (patterns.some(r => r.test(l))) hits++; });
+            const ratio = hits / lines.length;
+            if (ratio < 0.5) return { isCode: false };
+            return { isCode: true, lang: guessCodeLang(text), body: escapeHtml(text) };
+        }
+
         async function loadFeed() {
             const feed = document.getElementById('feed');
             feed.innerHTML = '<div class="loader" style="border-color:var(--accent)"></div>';
@@ -2349,7 +2455,7 @@ async function equipItem(itemId, type) {
                 return (bPinned ? 1 : 0) - (aPinned ? 1 : 0);
             });
 
-            const isAdmin = ADMINS.includes(user);
+            const isAdmin = isAdminUser;
             const hasReactionsPack = userData.inventory?.includes('pack_reactions');
 
             posts.forEach(p => {
@@ -2361,11 +2467,12 @@ async function equipItem(itemId, type) {
 
                 let textStyleClass = p.textStyle ? p.textStyle : "";
 
-                let contentHtml = escapeHtml(p.content);
-                if(contentHtml.includes('def ') || contentHtml.includes('const ') || contentHtml.includes('function')) {
-                    contentHtml = `<pre><code class="language-python">${contentHtml}</code></pre>`;
+                let contentHtml;
+                const codeInfo = detectCodeBlock(p.content);
+                if(codeInfo.isCode) {
+                    contentHtml = `<pre class="post-code"><code class="language-${codeInfo.lang}">${codeInfo.body}</code></pre>`;
                 } else {
-                    contentHtml = `<div class="${textStyleClass}" style="white-space:pre-wrap">${contentHtml}</div>`;
+                    contentHtml = `<div class="${textStyleClass}" dir="auto" style="white-space:pre-wrap">${escapeHtml(p.content)}</div>`;
                 }
 
                 let nameClass = p.authorGradient ? p.authorGradient : "";
@@ -2659,10 +2766,10 @@ async function equipItem(itemId, type) {
         }
         
         async function saveProfile() { 
-            const p = document.getElementById('editPass').value; 
             const f = document.getElementById('avatarUpload').files[0]; 
-            const anthem = document.getElementById('anthemUrl').value.trim();
-            let u = {}; if(p) u.password = p; if(anthem) u.profileAnthem = anthem;
+            const anthemEl = document.getElementById('anthemUrl');
+            const anthem = anthemEl ? anthemEl.value.trim() : '';
+            let u = {}; if(anthem) u.profileAnthem = anthem;
             
             if(f) { 
                 const maxSize = 11 * 1024 * 1024;
@@ -2690,7 +2797,10 @@ async function equipItem(itemId, type) {
                     const u = doc.data();
                     if(count >= 5) return; if(u.ghostMode) return; 
                     let rankClass = rank === 1 ? 'rank-1' : (rank === 2 ? 'rank-2' : (rank === 3 ? 'rank-3' : ''));
-                    board.innerHTML += `<div class="leaderboard-item"><div class="leaderboard-rank ${rankClass}">${rank===1?'🥇':(rank===2?'🥈':(rank===3?'🥉':rank))}</div><img src="${u.avatar}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;"><div style="font-size:12px;"><b>${u.displayName}</b> ${u.customTitle ? `<span class="custom-title">${u.customTitle}</span>` : ''} <span style="color:var(--text-muted)">(${u.xp} XP)</span></div></div>`;
+                    const lbName = (u.displayName && String(u.displayName).trim()) ? u.displayName : doc.id;
+                    const lbXp = (typeof u.xp === 'number') ? u.xp : 0;
+                    const lbAvatar = u.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(doc.id)}`;
+                    board.innerHTML += `<div class="leaderboard-item"><div class="leaderboard-rank ${rankClass}">${rank===1?'🥇':(rank===2?'🥈':(rank===3?'🥉':rank))}</div><img src="${lbAvatar}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;"><div style="font-size:12px;"><b>${lbName}</b> ${u.customTitle ? `<span class="custom-title">${u.customTitle}</span>` : ''} <span style="color:var(--text-muted)">(${lbXp} XP)</span></div></div>`;
                     rank++; count++;
                 });
             } catch(e) { board.innerHTML = 'Need Index'; }
@@ -2712,7 +2822,7 @@ async function equipItem(itemId, type) {
         async function toggleFollow(target) { if(target===user)return; const isF = userData.following?.includes(target); const b = db.batch(); const m = db.collection('users').doc(user); const t = db.collection('users').doc(target); if(isF) { b.update(m, {following:firebase.firestore.FieldValue.arrayRemove(target)}); b.update(t, {followers:firebase.firestore.FieldValue.arrayRemove(user)}); notify(`ألغيت متابعة ${target}`); } else { b.update(m, {following:firebase.firestore.FieldValue.arrayUnion(target)}); b.update(t, {followers:firebase.firestore.FieldValue.arrayUnion(user)}); notify(`تتابع ${target}`); } await b.commit(); setTimeout(loadFeed, 500); }
         async function voteEntry(id) { const r = db.collection('contest_entries').doc(id); const d = await r.get(); if(d.data().voters?.includes(user)) return; await r.update({votes:firebase.firestore.FieldValue.increment(1), voters:firebase.firestore.FieldValue.arrayUnion(user)}); notify('تم التصويت'); loadContest(); }
         async function nominatePrompt(id, t) { if(userData.points<50) return alert('50💰'); if(!confirm('خصم 50؟')) return; const c = await db.collection('contest_entries').where('postId','==',id).get(); if(!c.empty) return alert('موجود'); const b = db.batch(); b.update(db.collection('users').doc(user), {points:firebase.firestore.FieldValue.increment(-50)}); b.set(db.collection('contest_entries').doc(), {postId:id, title:t, nominatedBy:user, votes:0}); await b.commit(); notify('تم'); }
-        async function buyPrompt(id, s, p) { if(checkFreeze()) return; if(userData.points<p) return alert('فقير'); const b = db.batch(); b.update(db.collection('prompts').doc(id), {buyers:firebase.firestore.FieldValue.arrayUnion(user)}); b.update(db.collection('users').doc(user), {points:firebase.firestore.FieldValue.increment(-p)}); b.update(db.collection('users').doc(s), {points:firebase.firestore.FieldValue.increment(p)}); await b.commit(); notify('تم'); loadFeed(); }
+        async function buyPrompt(id, s, p) { if(checkFreeze()) return; if(userData.points<p) return alert('فقير'); if(!confirm(`شراء هذا البرومبت مقابل ${p} نقطة؟`)) return; const b = db.batch(); b.update(db.collection('prompts').doc(id), {buyers:firebase.firestore.FieldValue.arrayUnion(user)}); b.update(db.collection('users').doc(user), {points:firebase.firestore.FieldValue.increment(-p)}); b.update(db.collection('users').doc(s), {points:firebase.firestore.FieldValue.increment(p)}); await b.commit(); notify('تم'); loadFeed(); }
         async function logTransaction(u, a, t, d) { await db.collection('users').doc(u).collection('transactions').add({amount:a, type:t, desc:d, at:new Date()}); }
         function formatNumber(n) { return n>=1000 ? (n/1000).toFixed(1)+'k' : n; }
         function notify(m, e=false) { const n = document.getElementById('notification'); n.innerText = m; n.style.borderColor = e?'var(--danger)':'var(--success)'; n.style.display='block'; setTimeout(()=>n.style.display='none',3000); }
@@ -2739,10 +2849,13 @@ async function equipItem(itemId, type) {
         
         async function transferPoints() { 
             if(checkFreeze()) return;
-            const r = document.getElementById('transReceiver').value; 
+            const r = document.getElementById('transReceiver').value.trim(); 
             const a = parseInt(document.getElementById('transAmount').value); 
             if(!r||!a) return; 
+            if(r === user) return alert('مش ممكن تحوّل لنفسك!');
+            if(!(a > 0)) return alert('اكتب مبلغ صحيح');
             if(userData.points<a) return alert('فقير'); 
+            if(!confirm(`هل تريد تحويل ${a} نقطة إلى «${r}»؟`)) return;
             const b = db.batch(); 
             b.update(db.collection('users').doc(user), {points:firebase.firestore.FieldValue.increment(-a)}); 
             b.update(db.collection('users').doc(r), {points:firebase.firestore.FieldValue.increment(a)}); 
@@ -2758,7 +2871,7 @@ async function equipItem(itemId, type) {
         function toggleHistoryMode() { const e = document.getElementById('historySection'); e.style.display=e.style.display==='block'?'none':'block'; if(e.style.display==='block') loadHistory(); }
         async function loadHistory() { const s = await db.collection('users').doc(user).collection('transactions').orderBy('at','desc').limit(20).get(); const d = document.getElementById('historyList'); d.innerHTML=''; s.forEach(doc=>{ const t=doc.data(); d.innerHTML+=`<div style="padding:5px; border-bottom:1px solid #333; display:flex; justify-content:space-between;"><span>${t.desc}</span><span style="color:${t.amount>0?'green':'red'}">${t.amount}</span></div>`; }); }
         async function deletePost(id) { if(!confirm('حذف؟')) return; await db.collection('prompts').doc(id).delete(); notify('تم'); loadFeed(); }
-        async function endContest() { if(!ADMINS.includes(user)) return; if(!confirm('إنهاء؟')) return; const s = await db.collection('contest_entries').orderBy('votes','desc').limit(1).get(); if(s.empty) return; const w = s.docs[0].data(); await db.collection('users').doc(w.nominatedBy).update({points:firebase.firestore.FieldValue.increment(500)}); const a = await db.collection('contest_entries').get(); const b = db.batch(); a.forEach(d=>b.delete(d.ref)); await b.commit(); alert(`فاز ${w.nominatedBy}`); loadContest(); }
+        async function endContest() { if(!isAdminUser) return; if(!confirm('إنهاء؟')) return; const s = await db.collection('contest_entries').orderBy('votes','desc').limit(1).get(); if(s.empty) return; const w = s.docs[0].data(); await db.collection('users').doc(w.nominatedBy).update({points:firebase.firestore.FieldValue.increment(500)}); const a = await db.collection('contest_entries').get(); const b = db.batch(); a.forEach(d=>b.delete(d.ref)); await b.commit(); alert(`فاز ${w.nominatedBy}`); loadContest(); }
         async function togglePin(id, s) { await db.collection('prompts').doc(id).update({isPinned:!s}); notify('تم'); loadFeed(); }
         async function toggleFeatureAdmin(id, isFeatured) {
             const expires = new Date();
@@ -2840,7 +2953,7 @@ async function equipItem(itemId, type) {
             });
         }
 
-        function initSupportSystem() { if (ADMINS.includes(user)) return; currentChatUser = user; loadChatMessages(user); }
+        function initSupportSystem() { if (isAdminUser) return; currentChatUser = user; loadChatMessages(user); }
         function renderAdminUserList() {
             const listEl = document.getElementById('adminUserList');
             db.collection('users').orderBy('lastSupportMsg', 'desc').limit(20).onSnapshot(snapshot => {
@@ -2863,6 +2976,8 @@ async function equipItem(itemId, type) {
                     const msgs = []; snapshot.forEach(doc => msgs.push(doc.data()));
                     msgs.reverse().forEach(m => { const isMe = m.sender === user; c.innerHTML += `<div class="message ${isMe ? 'msg-me' : 'msg-other'}"><b>${m.sender}</b>: ${m.text}</div>`; });
                     c.scrollTop = c.scrollHeight;
+            }, err => {
+                    c.innerHTML = '<div style="text-align:center; margin-top:20px; color:var(--danger); font-size:12px;">⚠️ تعذر تحميل الرسائل: ' + (err && err.message ? err.message : 'خطأ') + '</div>';
             });
         }
         async function sendDM() {
@@ -2875,7 +2990,26 @@ async function equipItem(itemId, type) {
             await batch.commit(); input.value = '';
         }
         
-        async function translatePrompt() { const t=document.getElementById('transInput').value; if(!t)return; try{const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=ar|en`); const d=await r.json(); document.getElementById('transOutput').value=d.responseData.translatedText;}catch(e){} }
+        async function translatePrompt() { 
+            const t = document.getElementById('transInput').value; 
+            if(!t) return; 
+            const out = document.getElementById('transOutput'); 
+            const btn = document.getElementById('btnTrans');
+            out.value = '... جاري الترجمة';
+            if(btn) btn.disabled = true;
+            try { 
+                const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=ar|en`); 
+                if(!r.ok) throw new Error('HTTP ' + r.status);
+                const d = await r.json(); 
+                const translated = d && d.responseData ? d.responseData.translatedText : '';
+                if(!translated) throw new Error((d && d.responseDetails) ? d.responseDetails : 'لا توجد ترجمة');
+                out.value = translated;
+            } catch(e) { 
+                out.value = '⚠️ تعذر الترجمة دلوقتي: ' + (e && e.message ? e.message : 'خطأ في الاتصال') + ' — جرّب تاني بعد شوية.'; 
+            } finally {
+                if(btn) btn.disabled = false;
+            }
+        }
         
         function requestPoints(amount) { alert(`لشراء ${amount} نقطة، يرجى التواصل مع المشرف عبر قسم الدعم.`); switchTab('messages'); }
         async function createGiftCode() {
@@ -3280,6 +3414,7 @@ async function equipItem(itemId, type) {
 
         function startEventScheduler() {
             setInterval(async () => {
+                if(!isAdminUser) return; // الأحداث المجدولة بتتنفذ من حساب الأدمن بس (القواعد بتمنع غيره)
                 const now = new Date();
                 try {
                     const snap = await db.collection('scheduled_events')
@@ -3313,7 +3448,7 @@ async function equipItem(itemId, type) {
                             }
                         });
                         
-                        if(ADMINS.includes(user) && document.getElementById('adminPanel').style.display === 'flex') {
+                        if(isAdminUser && document.getElementById('adminPanel').style.display === 'flex') {
                             loadScheduledEvents();
                         }
                     }
@@ -3323,12 +3458,27 @@ async function equipItem(itemId, type) {
 
        
         // مراقب حالة تسجيل الدخول من Firebase
-firebase.auth().onAuthStateChanged((firebaseUser) => {
+async function resolveAdminRole() {
+    isAdminUser = false;
+    try {
+        const cu = firebase.auth().currentUser;
+        const email = (cu && cu.email ? cu.email : '').toLowerCase();
+        if(!email) return false;
+        const doc = await db.collection('admins').doc(email).get();
+        isAdminUser = doc.exists;
+    } catch(e) { isAdminUser = false; }
+    return isAdminUser;
+}
+
+firebase.auth().onAuthStateChanged(async (firebaseUser) => {
     if (firebaseUser) {
         // إذا كان المستخدم مسجلاً، نأخذ اسمه من إيميله الحقيقي
         user = firebaseUser.email.split('@')[0];
         document.getElementById('authModal').style.display = 'none';
         
+        // التحقق من صلاحية الأدمن من قاعدة البيانات (مش من الكود)
+        await resolveAdminRole();
+
         // تشغيل دوال الموقع بعد التأكد من الهوية
         loadUser();
         loadLeaderboard();
